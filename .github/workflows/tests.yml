@@ -1,0 +1,43 @@
+name: OOP tests and memory checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {branch: main, source: "."}
+          - {branch: lab2-variant18, source: lab2}
+          - {branch: lab3-variant13, source: lab3}
+          - {branch: lab4-variant18, source: lab4}
+          - {branch: lab5-variant7, source: lab5}
+          - {branch: lab6-variant7, source: lab6}
+    name: ${{ matrix.branch }}
+    env:
+      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.branch }}
+          persist-credentials: false
+      - name: Configure with Clang
+        run: >-
+          cmake -S "${{ matrix.source }}" -B build -G Ninja
+          -DCMAKE_CXX_COMPILER=clang++
+          -DBUILD_GMOCK=OFF
+          -DCMAKE_CXX_FLAGS="-Wall -Wextra -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer"
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Run tests with ASan, LSan and UBSan
+        run: ctest --test-dir build --output-on-failure --no-tests=error
