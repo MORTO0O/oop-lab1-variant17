@@ -18,15 +18,15 @@ int** matrix_create(std::size_t rows, std::size_t cols) {
 }
 
 void matrix_delete(int** matrix, std::size_t rows){
-    if (matrix == nullptr) {
-    return;
-    }
-    
+    if (matrix == nullptr) return;
+
     for (std::size_t i = 0; i < rows; i++){
         delete[] matrix[i];
+        matrix[i] = nullptr;
     }
 
     delete[] matrix;
+    matrix = nullptr;
 }
 
 void matrix_fill(int** matrix, std::size_t rows, std::size_t cols, int value){

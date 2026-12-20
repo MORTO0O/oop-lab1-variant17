@@ -47,6 +47,7 @@ int main() {
                     matrix_fill(new_matrix, static_cast<std::size_t>(new_rows),
                                 static_cast<std::size_t>(new_cols), 0);
                     matrix_delete(matrix, rows);
+                    matrix = nullptr;
                     matrix = new_matrix;
                     rows = static_cast<std::size_t>(new_rows);
                     cols = static_cast<std::size_t>(new_cols);
@@ -102,11 +103,14 @@ int main() {
                         std::cout << "Не удалось выделить память для результата\n";
                     }
                     delete[] row_max;
+                    row_max = nullptr;
                     delete[] col_min;
+                    col_min = nullptr;
                 }
                 break;
             case 0:
                 matrix_delete(matrix, rows);
+                matrix = nullptr;
                 return 0;
             default:
                 std::cout << "Неизвестный пункт меню\n";
@@ -115,5 +119,6 @@ int main() {
     }
 
     matrix_delete(matrix, rows);
+    matrix = nullptr;
     return 0;
 }
